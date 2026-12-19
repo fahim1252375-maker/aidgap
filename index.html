@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AidGap • Stanford 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f1;color:#133e38;font:16px/1.48 Arial,sans-serif}main,header{width:min(1070px,92%);margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:78px;border-bottom:1px solid #ced9cf}strong{font-size:24px;letter-spacing:-1px}i{display:inline-block;width:25px;height:25px;border:7px solid #008061;border-right-color:#acd65a;border-radius:50%;vertical-align:-3px;margin-right:8px}small,.tag{font:bold 12px/1.5 Arial;letter-spacing:1.3px}h1{font:normal clamp(35px,4.4vw,62px)/1.08 Georgia;letter-spacing:-1.7px;margin:34px 0 12px}p{margin:8px 0 20px}article{display:grid;grid-template-columns: .93fr 1.4fr;gap:20px;margin:28px 0 21px}section{background:white;border:1px solid #dbe2d9;padding:28px;border-radius:20px}button{font:inherit;font-weight:bold;color:inherit;border:1px solid #cbd9d1;border-radius:10px;padding:13px 8px;background:white;cursor:pointer;flex:1}button[aria-pressed=true]{background:#e1f4e9;border:2px solid #007759;padding:12px 7px}nav{margin:12px 0 27px;gap:7px}input{width:100%;accent-color:#007759;margin:16px 0 0}output{font-weight:bold;color:#067257}#status{font-size:15px;min-height:46px}#save{background:#123e37;color:white;width:100%;border:none}.dark{background:#103f38;color:#fff;border:none;position:relative;overflow:hidden}.dark:before{content:'';position:absolute;right:-70px;top:-150px;width:310px;height:310px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 10px,#ffffff17 11px 12px)}h2{font:normal 54px Georgia;margin:9px 0 0;color:#d2f888}.dark p{color:#e0eee8;margin:0 0 18px}.event{border-top:1px solid #ffffff38;padding:13px 0;display:grid;grid-template-columns:118px 1fr;gap:6px}.event b{color:#d2f888}aside{font-size:15px}a{color:#00674f;margin-right:16px;display:inline-block}footer{padding:18px 0 30px;font-size:14px}#receipt{display:block;font-size:14px}
+@media(max-width:790px){article{grid-template-columns:1fr}section{padding:18px}header small{font-size:10px}.event{grid-template-columns:1fr}nav{font-size:14px}}
+</style>
+<header><strong><i></i>AidGap</strong><small>STANFORD &nbsp; / &nbsp; 2027 ENTRY</small></header>
+<main><h1>When should you ask for aid?</h1>
+<p>For international first-year applicants to Stanford University · Regular Decision</p>
+<article><section><div class="tag">01 &nbsp; APPLICATION ROUTE</div>
+<nav aria-label="Application route"><button id="standard" aria-pressed="true">Standard</button><button id="arts" aria-pressed="false">Arts portfolio</button></nav>
+<div class="row"><label for="lead" class="tag">02 &nbsp; REMIND ME BEFORE FEB 15</label><output id="days" for="lead"></output></div>
+<input id="lead" type="range" min="0" max="90" value="30">
+<p id="status" aria-live="polite"></p>
+<button id="save">↓ &nbsp; Export 3 calendar dates (.ics)</button><span id="receipt" role="status"></span></section>
+<section class="dark" aria-live="polite"><div class="tag">THE AID DECISION GAP</div><h2 id="gap"></h2><p>between the application deadline and the aid priority date</p>
+<div class="event"><b id="review"></b><span>Review aid needs · suggested one week early</span></div>
+<div class="event"><b id="due"></b><span>Submit Common App with your aid decision</span></div>
+<div class="event"><b>Feb 15, 2027</b><span>Priority date for financial aid paperwork</span></div></section></article>
+<aside><b>Before you submit.</b> If you need aid, indicate it on your application, even if you submit early. For international applicants under Stanford’s need-aware policy, requesting aid affects admission review. If admitted after indicating no, you generally cannot apply for aid for four years. A citizenship change that brings federal aid eligibility may allow reconsideration.</aside>
+<footer>Official sources &nbsp; <a href="https://admission.stanford.edu/apply/first-year/">Application dates ↗</a><a href="https://financialaid.stanford.edu/undergrad/apply/requirements/rd_international.html">Aid checklist ↗</a><a href="https://admission.stanford.edu/apply/international/">Policy & exceptions ↗</a><br>Independent planning tool · Dates checked Dec 19, 2026 · Verify before applying. The slider simulates a reminder only.</footer></main>
+<script src="planner.js"></script><script>
+const el=id=>document.getElementById(id);
+const fmt=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+let route='standard';
+function render(){
+ const n=Number(el('lead').value), m=plan(route,n);
+ for(const id of ['standard','arts']) el(id).setAttribute('aria-pressed',String(id===route));
+ el('days').textContent=n+(n===1?' day':' days');
+ el('gap').textContent=m.gap+' days';
+ for(const id of ['review','due'])el(id).textContent=fmt(m[id]);
+ const diff=Math.abs(m.late);
+ el('status').textContent=fmt(m.reminder)+(diff?' • '+diff+(diff===1?' day':' days')+(m.late>0?' after':' before')+' the application deadline.':' • On the application deadline.');
+ el('receipt').textContent='';
+}
+for(const id of ['standard','arts'])el(id).onclick=()=>{route=id;render()};
+el('lead').oninput=render;
+el('save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([calendar(route)],{type:'text/calendar'}));
+ a.download='Stanford-'+route+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ el('receipt').textContent='Export requested. Import the file in your calendar. Includes the three timeline dates only.';
+};render();
+</script></html>
